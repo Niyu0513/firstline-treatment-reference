@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f7f4" />
+    <link rel="icon" href="data:," />
+    <title>Firstline — treatment reference</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #1b302c;
+        --muted: #64736e;
+        --line: #e4e9e5;
+        --paper: #fff;
+        --canvas: #f5f7f4;
+        --green: #176b51;
+        --green-dark: #10513e;
+        --mint: #eaf5ee;
+        --gold: #f1b95a;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--canvas); color: var(--ink); }
+      button, input { font: inherit; }
+      button { color: inherit; }
+      a { color: inherit; }
+      .shell { max-width: 1200px; margin: 0 auto; padding: 0 36px; }
+
+      header {
+        height: 76px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255,255,255,.82);
+      }
+      .topbar { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+      .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 750; letter-spacing: -.5px; }
+      .brand-mark {
+        display: grid; width: 34px; height: 34px; place-items: center;
+        border-radius: 11px; background: var(--green); color: white; font-size: 20px;
+      }
+      .top-note { color: var(--muted); font-size: 13px; }
+
+      main { padding: 54px 0 70px; }
+      .intro { max-width: 760px; margin: 0 auto 34px; text-align: center; }
+      .eyebrow { color: var(--green); font-size: 12px; font-weight: 750; letter-spacing: 1.5px; text-transform: uppercase; }
+      h1 { margin: 12px 0 12px; font-size: clamp(36px, 5vw, 52px); line-height: 1.06; letter-spacing: -2.2px; }
+      .intro p { margin: 0 auto; max-width: 610px; color: var(--muted); font-size: 16px; line-height: 1.65; }
+
+      .search-wrap { max-width: 700px; margin: 27px auto 0; }
+      .searchbox {
+        display: flex; align-items: center; gap: 13px; height: 60px; padding: 0 18px;
+        border: 1px solid #dce5de; border-radius: 14px; background: white;
+        box-shadow: 0 8px 26px rgba(34, 60, 49, .06);
+      }
+      .search-icon { width: 20px; height: 20px; flex: none; color: #788780; }
+      .searchbox input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); font-size: 15px; background: transparent; }
+      .searchbox input::placeholder { color: #8a9690; }
+      .key-hint { flex: none; padding: 4px 7px; border: 1px solid var(--line); border-radius: 6px; color: #75817c; font-size: 11px; }
+      .search-note { margin: 10px 0 0; color: #84908a; font-size: 12px; }
+
+      .workspace { display: grid; grid-template-columns: minmax(270px, .84fr) minmax(0, 1.4fr); gap: 22px; align-items: start; margin-top: 40px; }
+      .library, .reader { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); }
+      .library { overflow: hidden; }
+      .library-head { display: flex; justify-content: space-between; align-items: center; padding: 20px 21px 14px; }
+      .library-head h2 { margin: 0; font-size: 15px; letter-spacing: -.2px; }
+      .count { color: #829089; font-size: 12px; }
+      .filters { display: flex; flex-wrap: wrap; gap: 7px; padding: 0 20px 16px; }
+      .filter {
+        padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px;
+        background: white; color: #65746d; cursor: pointer; font-size: 11px; transition: .15s ease;
+      }
+      .filter:hover { border-color: #b7cfc0; color: var(--green); }
+      .filter.active { border-color: var(--green); background: var(--green); color: white; }
+      .results { border-top: 1px solid var(--line); }
+      .result {
+        display: block; width: 100%; padding: 15px 20px; border: 0; border-bottom: 1px solid #edf0ed;
+        background: white; text-align: left; cursor: pointer; transition: background .15s ease;
+      }
+      .result:last-child { border-bottom: 0; }
+      .result:hover { background: #f8fbf8; }
+      .result.selected { background: #f1f8f3; box-shadow: inset 3px 0 var(--green); }
+      .result-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .result-title { font-size: 14px; font-weight: 700; }
+      .result-arrow { color: #8b9992; font-size: 16px; }
+      .result-meta { margin-top: 5px; color: #77847e; font-size: 11px; }
+      .empty { padding: 28px 20px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+      .reader { min-height: 440px; padding: 30px 32px; }
+      .reader-empty { display: grid; min-height: 376px; place-items: center; text-align: center; }
+      .empty-inner { max-width: 310px; }
+      .book-icon { display: grid; width: 54px; height: 54px; margin: 0 auto 15px; place-items: center; border-radius: 17px; background: var(--mint); color: var(--green); font-size: 25px; }
+      .reader-empty h2 { margin: 0 0 8px; font-size: 18px; }
+      .reader-empty p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+      .detail-category { display: inline-flex; align-items: center; gap: 7px; color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .8px; text-transform: uppercase; }
+      .detail-category::before { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); content: ""; }
+      .reader h2 { margin: 13px 0 9px; font-size: 30px; letter-spacing: -1px; }
+      .detail-description { max-width: 620px; margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+      .treatment-box { margin-top: 25px; padding: 19px 20px; border: 1px solid #dcebe0; border-radius: 12px; background: #f5faf6; }
+      .treatment-box h3 { margin: 0 0 8px; font-size: 13px; }
+      .treatment-box p { margin: 0; color: #425750; font-size: 13px; line-height: 1.65; }
+      .source { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+      .source-label { color: #87938d; font-size: 10px; font-weight: 750; letter-spacing: 1px; text-transform: uppercase; }
+      .source-title { margin: 7px 0 13px; font-size: 13px; font-weight: 650; line-height: 1.5; }
+      .source-link { display: inline-flex; align-items: center; gap: 7px; color: var(--green); font-size: 13px; font-weight: 700; text-decoration: none; }
+      .source-link:hover { color: var(--green-dark); text-decoration: underline; }
+      .source-link svg { width: 14px; height: 14px; }
+
+      .disclaimer { display: flex; gap: 11px; margin-top: 18px; padding: 14px 16px; border: 1px solid #ece8dc; border-radius: 11px; background: #fbfaf6; color: #6f6b5d; font-size: 11px; line-height: 1.55; }
+      .disclaimer strong { color: #4b493f; }
+      .disclaimer-icon { flex: none; color: #a78642; font-size: 14px; }
+      footer { padding: 0 0 28px; color: #87918c; text-align: center; font-size: 11px; }
+
+      @media (max-width: 760px) {
+        .shell { padding: 0 18px; }
+        header { height: 64px; }
+        .top-note { font-size: 11px; }
+        main { padding: 38px 0 48px; }
+        .intro { margin-bottom: 26px; }
+        .workspace { grid-template-columns: 1fr; gap: 14px; margin-top: 24px; }
+        .reader { min-height: 0; padding: 24px 21px; }
+        .reader-empty { min-height: 220px; }
+        .reader h2 { font-size: 26px; }
+      }
+      @media (max-width: 420px) {
+        .top-note { display: none; }
+        .key-hint { display: none; }
+        h1 { letter-spacing: -1.6px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="shell topbar">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">+</span> firstline</div>
+        <div class="top-note">A simple index to clinical guidance</div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="intro" aria-labelledby="page-title">
+        <div class="eyebrow">Clinical reference finder</div>
+        <h1 id="page-title">Find a treatment guide.</h1>
+        <p>Search a condition to open a concise first-line overview and its source guideline. Keep the evidence close, without the noise.</p>
+        <div class="search-wrap">
+          <label class="searchbox" for="search">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+            <input id="search" type="search" placeholder="Search a disease or condition..." autocomplete="off" aria-label="Search conditions" />
+            <span class="key-hint" aria-hidden="true">⌘ K</span>
+          </label>
+          <p class="search-note">Try “asthma”, “diabetes”, or “blood pressure”.</p>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Condition search results and content">
+        <aside class="library" aria-label="Condition library">
+          <div class="library-head"><h2>Browse conditions</h2><span class="count" id="count"></span></div>
+          <div class="filters" id="filters" aria-label="Filter by category"></div>
+          <div class="results" id="results" aria-live="polite"></div>
+        </aside>
+        <article class="reader" id="reader" aria-live="polite">
+          <div class="reader-empty">
+            <div class="empty-inner">
+              <div class="book-icon" aria-hidden="true">↗</div>
+              <h2>Open a treatment guide</h2>
+              <p>Choose a condition from the list or search above. Its overview and official source will appear here.</p>
+            </div>
+          </div>
+        </article>
+      </section>
+      <div class="disclaimer">
+        <span class="disclaimer-icon" aria-hidden="true">ⓘ</span>
+        <span><strong>Reference only.</strong> This starter library is not exhaustive and does not replace professional medical advice. Treatment depends on the individual and local guidance. Always open and verify the cited source; seek urgent care for emergencies.</span>
+      </div>
+    </main>
+    <footer class="shell">Starter library · Sources open in a new tab · Not for emergency use</footer>
+
+    <script>
+      const guides = [
+        {
+          id: "asthma",
+          name: "Asthma",
+          category: "Respiratory",
+          aliases: "wheeze inhaler breathing",
+          overview: "A long-term condition affecting the airways. The right treatment depends on age, symptoms, asthma control, and previous attacks.",
+          treatment: "Guidelines favor an inhaled corticosteroid-containing treatment plan rather than relying on a reliever inhaler alone. The appropriate inhaler and step-up plan vary by age and clinical history.",
+          source: "NICE NG245 — Asthma: diagnosis, monitoring and chronic asthma management",
+          url: "https://www.nice.org.uk/guidance/ng245"
+        },
+        {
+          id: "type-2-diabetes",
+          name: "Type 2 diabetes",
+          category: "Metabolic",
+          aliases: "diabetes blood sugar glucose",
+          overview: "A condition in which blood glucose is too high. Care plans are individualized around health, risks, preferences, and other conditions.",
+          treatment: "Management combines support for healthy lifestyle changes with glucose-lowering medicines when appropriate. Choice of medicine should follow the current guideline and the person's clinical profile.",
+          source: "NICE NG28 — Type 2 diabetes in adults: management",
+          url: "https://www.nice.org.uk/guidance/ng28"
+        },
+        {
+          id: "hypertension",
+          name: "High blood pressure (hypertension)",
+          category: "Cardiovascular",
+          aliases: "blood pressure hypertension",
+          overview: "Persistently raised blood pressure increases cardiovascular risk. Confirming the diagnosis and assessing overall risk are important parts of care.",
+          treatment: "Lifestyle support is relevant across care. When medicine is indicated, the first choice depends on factors such as age, diabetes, and other clinical considerations; use the guideline pathway for the individual.",
+          source: "NICE NG136 — Hypertension in adults: diagnosis and management",
+          url: "https://www.nice.org.uk/guidance/ng136"
+        },
+        {
+          id: "depression",
+          name: "Depression in adults",
+          category: "Mental health",
+          aliases: "low mood mental health",
+          overview: "Depression can affect mood, thoughts, and daily life. Treatment choices should reflect severity, needs, and the person's preferences.",
+          treatment: "For less severe depression, NICE emphasizes discussion of options and may recommend guided self-help as a first option. Other presentations may call for different psychological or medication approaches.",
+          source: "NICE NG222 — Depression in adults: treatment and management",
+          url: "https://www.nice.org.uk/guidance/ng222"
+        },
+        {
+          id: "copd",
+          name: "COPD",
+          category: "Respiratory",
+          aliases: "chronic obstructive pulmonary disease emphysema bronchitis",
+          overview: "Chronic obstructive pulmonary disease (COPD) affects airflow and can cause breathlessness, cough, and flare-ups.",
+          treatment: "Care may include smoking cessation support, pulmonary rehabilitation, and inhaled medicines. Initial inhaler choice depends on symptoms and exacerbation history; consult the guideline for the decision pathway.",
+          source: "NICE NG115 — Chronic obstructive pulmonary disease in over 16s",
+          url: "https://www.nice.org.uk/guidance/ng115"
+        },
+        {
+          id: "osteoarthritis",
+          name: "Osteoarthritis",
+          category: "Musculoskeletal",
+          aliases: "joint pain arthritis knee hip",
+          overview: "Osteoarthritis can cause joint pain and stiffness. Management should support day-to-day function and be tailored to the affected joint and individual.",
+          treatment: "Therapeutic exercise and, when appropriate, weight management are core first-line approaches. Other options depend on symptoms, risks, and response to these measures.",
+          source: "NICE NG226 — Osteoarthritis in over 16s: diagnosis and management",
+          url: "https://www.nice.org.uk/guidance/ng226"
+        }
+      ];
+
+      const categories = ["All", ...new Set(guides.map((guide) => guide.category))];
+      const search = document.querySelector("#search");
+      const results = document.querySelector("#results");
+      const count = document.querySelector("#count");
+      const filters = document.querySelector("#filters");
+      const reader = document.querySelector("#reader");
+      let activeCategory = "All";
+      let activeId = null;
+
+      function filteredGuides() {
+        const query = search.value.trim().toLowerCase();
+        return guides.filter((guide) => {
+          const matchesQuery = `${guide.name} ${guide.category} ${guide.aliases}`.toLowerCase().includes(query);
+          return matchesQuery && (activeCategory === "All" || guide.category === activeCategory);
+        });
+      }
+
+      function renderFilters() {
+        filters.innerHTML = categories.map((category) =>
+          `<button class="filter${category === activeCategory ? " active" : ""}" type="button" aria-pressed="${category === activeCategory}" data-category="${category}">${category}</button>`
+        ).join("");
+      }
+
+      function renderResults() {
+        const matches = filteredGuides();
+        count.textContent = `${matches.length} ${matches.length === 1 ? "guide" : "guides"}`;
+        if (matches.length === 0) {
+          results.innerHTML = `<div class="empty">No matching condition in this starter library. Try another spelling or search term.</div>`;
+          return;
+        }
+        results.innerHTML = matches.map((guide) => `
+          <button class="result${guide.id === activeId ? " selected" : ""}" type="button" data-id="${guide.id}" aria-current="${guide.id === activeId ? "true" : "false"}">
+            <span class="result-top"><span class="result-title">${guide.name}</span><span class="result-arrow" aria-hidden="true">›</span></span>
+            <span class="result-meta">${guide.category} · First-line overview</span>
+          </button>
+        `).join("");
+      }
+
+      function openGuide(id) {
+        const guide = guides.find((item) => item.id === id);
+        if (!guide) return;
+        activeId = guide.id;
+        reader.innerHTML = `
+          <div class="detail-category">${guide.category}</div>
+          <h2>${guide.name}</h2>
+          <p class="detail-description">${guide.overview}</p>
+          <section class="treatment-box" aria-labelledby="first-line-heading">
+            <h3 id="first-line-heading">First-line treatment overview</h3>
+            <p>${guide.treatment}</p>
+          </section>
+          <section class="source" aria-label="Source guideline">
+            <div class="source-label">Guideline source</div>
+            <div class="source-title">${guide.source}</div>
+            <a class="source-link" href="${guide.url}" target="_blank" rel="noopener noreferrer">
+              Open official NICE guidance
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 2h5v5M14 2 7 9"></path><path d="M12 9v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h4"></path></svg>
+            </a>
+          </section>
+        `;
+        renderResults();
+      }
+
+      filters.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-category]");
+        if (!button) return;
+        activeCategory = button.dataset.category;
+        renderFilters();
+        renderResults();
+      });
+
+      results.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-id]");
+        if (button) openGuide(button.dataset.id);
+      });
+
+      search.addEventListener("input", renderResults);
+      search.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          const first = filteredGuides()[0];
+          if (first) openGuide(first.id);
+        }
+      });
+      document.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+          event.preventDefault();
+          search.focus();
+        }
+      });
+
+      renderFilters();
+      renderResults();
+    </script>
+  </body>
+</html>
